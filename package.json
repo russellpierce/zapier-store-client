@@ -1,0 +1,65 @@
+{
+  "name": "zapier-store-client",
+  "version": "0.1.1",
+  "type": "module",
+  "description": "TypeScript package providing Redis-like semantics for Zapier Store API",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "browser": "dist/zapier-store-client.min.js",
+  "unpkg": "dist/zapier-store-client.min.js",
+  "jsdelivr": "dist/zapier-store-client.min.js",
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "npm run build:clean && npm run build:esm && npm run build:bundle && npm run build:minify",
+    "build:clean": "rm -rf dist/*",
+    "build:esm": "tsc && node scripts/fix-esm-imports.js",
+    "build:bundle": "rollup -c",
+    "build:minify": "terser dist/zapier-store-client.js --compress --mangle --output dist/zapier-store-client.min.js",
+    "test": "jest",
+    "test:unit": "jest tests/unit",
+    "test:integration": "jest tests/integration",
+    "test:compatibility": "jest --config jest.compatibility.config.js",
+    "test:redis-docker": "jest --config jest.compatibility.config.js --testPathPattern=redis-compatibility.test.ts",
+    "lint": "eslint 'src/**/*.{ts,tsx}' --fix",
+    "type-check": "tsc --noEmit",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write",
+      "sh -c 'for file in \"$@\"; do [ -s \"$file\" ] && [ \"$(tail -c1 \"$file\")\" != \"\" ] && echo >> \"$file\" || true; done' _"
+    ],
+    "**/*.{js,json,css,md,yml}": [
+      "prettier --write",
+      "sh -c 'for file in \"$@\"; do [ -s \"$file\" ] && [ \"$(tail -c1 \"$file\")\" != \"\" ] && echo >> \"$file\" || true; done' _"
+    ]
+  },
+  "devDependencies": {
+    "@pimzino/claude-code-spec-workflow": "^1.5.4",
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.11.17",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "dotenv": "^17.2.1",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "husky": "^9.0.10",
+    "jest": "^29.7.0",
+    "lint-staged": "^15.2.2",
+    "prettier": "^3.2.5",
+    "redis": "^5.8.0",
+    "rollup": "^4.9.6",
+    "terser": "^5.43.1",
+    "testcontainers": "^11.5.0",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.39.0"
+  }
+}
