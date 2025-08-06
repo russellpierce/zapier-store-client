@@ -1,5 +1,7 @@
 # Zapier Store Client
 
+⚠️ Almost Entirely 'Vibe Coded' with Cursor and Claude ⚠️
+
 A TypeScript package providing Redis-like semantics for Zapier Store API. Offers both **JavaScript-friendly** and **Redis-compatible** APIs with strict validation and excellent developer experience.
 
 ## Features
@@ -355,14 +357,9 @@ const { createZapierStoreClient } = require('zapier-store-client');
 const client = createZapierStoreClient('your-secret');
 ```
 
-**3. Proxy Server**
+**3. Own Storage API**
 
-```javascript
-// Set up a simple proxy to bypass CORS
-const client = createZapierStoreClient('your-secret', {
-  baseUrl: 'https://your-proxy.com/zapier-store',
-});
-```
+Launch your own Zapier-like storage API and point to as the base.
 
 **4. Development Workarounds**
 
