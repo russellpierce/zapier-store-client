@@ -79,6 +79,21 @@ export interface ZapierStoreClient {
 }
 
 /**
+ * Client configuration options
+ */
+export interface ZapierStoreClientOptions {
+  /**
+   * Custom base URL for API requests
+   * Defaults to 'https://store.zapier.com/api/records'
+   * Useful for proxy servers or custom endpoints
+   */
+  baseUrl?: string;
+}
+
+/**
  * Factory function type
  */
-export type ZapierStoreClientFactory = (secret: string) => ZapierStoreClient;
+export type ZapierStoreClientFactory = (
+  secret: string,
+  options?: ZapierStoreClientOptions
+) => ZapierStoreClient;

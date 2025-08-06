@@ -23,3 +23,6 @@ debug-list.js
 StoreClientInspection.js
 StoreClientInspection.txt
 FEATURE_REQUESTS.md
+
+# Lambda proxy (temporary development)
+lambda-proxy/

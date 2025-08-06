@@ -3,7 +3,7 @@
  * Factory function with immediate validation and fail-fast error handling
  */
 
-import { ZapierStoreClient } from './types';
+import { ZapierStoreClient, ZapierStoreClientOptions } from './types';
 import { validateSecret } from './validators';
 import { createApiLayer, createExtendedApi } from './api';
 import { createKeyTracker } from './utils/key-tracker';
@@ -18,14 +18,18 @@ import { createUtilityOps } from './utils/utility-ops';
  * Implements factory function pattern with immediate UUID validation
  *
  * @param secret - Zapier Store secret (must be valid UUID)
+ * @param options - Optional client configuration
  * @returns ZapierStoreClient with bound methods
  * @throws Error if secret is invalid
  */
-export function createZapierStoreClient(secret: string): ZapierStoreClient {
+export function createZapierStoreClient(
+  secret: string,
+  options?: ZapierStoreClientOptions
+): ZapierStoreClient {
   validateSecret(secret);
 
   // Create centralized API layer bound to secret
-  const baseApi = createApiLayer(secret);
+  const baseApi = createApiLayer(secret, options?.baseUrl);
   const api = createExtendedApi(baseApi);
 
   // Create key tracking service

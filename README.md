@@ -77,15 +77,59 @@ const value = await client.hGet('hash', 'field');
 const all = await client.hGetAll('hash');
 ```
 
+## 🌐 **Custom Base URL**
+
+Use a custom base URL for alternative storage endpoints:
+
+```typescript
+// Use with a custom storage service
+const client = createZapierStoreClient('your-secret', {
+  baseUrl: 'https://your-storage-service.com/api/records',
+});
+
+// Use with a self-hosted storage endpoint
+const client = createZapierStoreClient('your-secret', {
+  baseUrl: 'https://abc123def456.lambda-url.us-east-1.on.aws/',
+});
+
+// All operations work the same way
+await client.set('key', 'value');
+const value = await client.get('key');
+```
+
+## 🚧 **Self-Hosted Storage API (Coming Soon)**
+
+**Note**: The Zapier Store API has CORS restrictions that prevent direct browser usage from most domains. For production applications, we recommend creating your own storage endpoint.
+
+**Coming soon to this repository**: A complete self-hosted storage API that you can deploy to your own infrastructure, providing the same Redis-like semantics without CORS limitations.
+
+## 💙 **About Zapier**
+
+This client is designed to work with [Zapier's Store API](https://platform.zapier.com/docs/key-value-store), which provides reliable, scalable key-value storage as part of the Zapier platform.
+
+**Why Zapier?**
+
+- **Reliable**: Enterprise-grade infrastructure with 99.9% uptime
+- **Scalable**: Handles millions of operations seamlessly
+- **Secure**: Built-in authentication and data protection
+- **Integrated**: Works seamlessly with 5000+ apps and services
+- **Cost-effective**: Generous free tier with affordable paid plans
+
+If you're building integrations or automation workflows, we highly recommend trying out Zapier's full platform. The Store API is just one small part of what Zapier offers - from simple task automation to complex enterprise workflows, Zapier makes it easy to connect your apps and automate your work.
+
+[Get started with Zapier →](https://zapier.com)
+
 ## API Reference
 
 ### Factory Function
 
-#### `createZapierStoreClient(secret: string): ZapierStoreClient`
+#### `createZapierStoreClient(secret: string, options?: ZapierStoreClientOptions): ZapierStoreClient`
 
 Creates a new client instance with immediate secret validation.
 
 - **secret**: Zapier Store secret (**must be valid UUID format**)
+- **options**: Optional client configuration
+  - **baseUrl**: Custom base URL for API requests (defaults to Zapier Store API)
 - **Returns**: Client instance with bound methods
 - **Throws**: Error if secret format is invalid
 
@@ -283,6 +327,61 @@ The client follows a fail-fast, fail-loud approach:
 </script>
 ```
 
+### ⚠️ CORS Limitations
+
+**Important**: The Zapier Store API has CORS (Cross-Origin Resource Sharing) restrictions that may prevent browser usage from certain domains.
+
+#### Common CORS Errors
+
+```
+Access to fetch at 'https://store.zapier.com/api/records' from origin 'https://yourdomain.com' has been blocked by CORS policy
+```
+
+#### Solutions
+
+**1. Local Development (Recommended)**
+
+```bash
+# Use localhost for development - CORS is typically allowed
+http://localhost:3000
+http://127.0.0.1:8000
+```
+
+**2. Server-Side Usage (No CORS Issues)**
+
+```javascript
+// Node.js environment - no CORS restrictions
+const { createZapierStoreClient } = require('zapier-store-client');
+const client = createZapierStoreClient('your-secret');
+```
+
+**3. Proxy Server**
+
+```javascript
+// Set up a simple proxy to bypass CORS
+const client = createZapierStoreClient('your-secret', {
+  baseUrl: 'https://your-proxy.com/zapier-store',
+});
+```
+
+**4. Development Workarounds**
+
+- Use browser extensions that disable CORS (development only)
+- Use a local proxy server during development
+- Test with server-side rendering (SSR) frameworks
+
+#### Supported Domains
+
+- `localhost` and `127.0.0.1` (development)
+- Domains explicitly whitelisted by Zapier
+- Server-side environments (Node.js, etc.)
+
+#### Troubleshooting
+
+If you encounter CORS errors:
+
+1. Check if you're running from a supported domain
+
 ## Contributing
 
 1. Fork the repository
@@ -320,6 +419,34 @@ MIT - see LICENSE file for details.
 - [Zapier Store API Documentation](https://platform.zapier.com/docs/key-value-store)
 - [Redis Commands Reference](https://redis.io/commands/)
 - [node-redis](https://github.com/redis/node-redis) - Redis compatibility test patterns adapted from this excellent Redis client
+
+---
+
+## ⚠️ **Important Disclaimer**
+
+**This is an unofficial, community-driven project.**
+
+The author is a Zapier enthusiast who built this client as a labor of love to make the Zapier Store API more accessible to developers. This project is **not officially supported by Zapier** and is likely **not recommended by Zapier** for production use.
+
+### **Intended Use Cases**
+
+- **Hobby projects** that need to interact with Storage by Zapier
+- **Personal automation** to enhance your Zaps with custom data
+- **Learning and experimentation** with Zapier's APIs
+- **Development and testing** environments
+
+### **Not Recommended For**
+
+- **Production applications** with critical data requirements
+- **Enterprise systems** requiring official support
+- **Commercial products** that depend on this client
+- **High-traffic applications** without proper error handling
+
+### **Why This Exists**
+
+This client was created to help developers build more powerful Zaps by allowing custom applications to read from and write to Zapier's storage. It's designed for developers who want to extend their Zapier workflows with custom code while maintaining the familiar Redis-like interface.
+
+**Use at your own risk** and consider this a community contribution rather than an official Zapier product.
 
 ---
 

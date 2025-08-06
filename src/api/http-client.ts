@@ -16,9 +16,10 @@ import {
  * Mimics Zapier's internal api function pattern from StoreClientInspection.txt
  *
  * @param secret - Zapier Store secret for authentication
+ * @param baseUrl - Optional custom base URL (defaults to Zapier Store API)
  * @returns API layer function for making requests
  */
-export function createApiLayer(secret: string): ApiLayer {
+export function createApiLayer(secret: string, baseUrl?: string): ApiLayer {
   /**
    * Makes HTTP requests to Zapier Store API
    *
@@ -31,7 +32,8 @@ export function createApiLayer(secret: string): ApiLayer {
     const { params, ...requestOptions } = options;
 
     // Build complete URL with query parameters
-    const url = buildUrl(ZAPIER_STORE_BASE_URL, params);
+    const effectiveBaseUrl = baseUrl || ZAPIER_STORE_BASE_URL;
+    const url = buildUrl(effectiveBaseUrl, params);
 
     // Build request options with authentication
     const fetchOptions = buildRequestOptions(secret, requestOptions);
@@ -68,6 +70,25 @@ export function createApiLayer(secret: string): ApiLayer {
       // Re-throw API errors with additional context
       if (error instanceof Error) {
         console.error('ZapierStoreClient Request Error:', error.message);
+
+        // Provide helpful guidance for CORS errors
+        if (
+          error.message.includes('Failed to fetch') ||
+          error.message.includes('CORS')
+        ) {
+          const corsGuidance = `
+CORS Error Detected: The Zapier Store API is blocking requests from this origin.
+Solutions:
+1. Use localhost for development (http://localhost:3000)
+2. Use server-side rendering or Node.js environment
+3. Set up a proxy server to bypass CORS
+4. Contact Zapier support for domain whitelisting
+
+See documentation: https://github.com/your-repo#cors-limitations
+          `.trim();
+          console.error('ZapierStoreClient CORS Guidance:', corsGuidance);
+        }
+
         throw error;
       }
 

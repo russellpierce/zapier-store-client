@@ -4,4 +4,5 @@ LOG: The use of "LOG:" as a message prefix is an explicit reminder to log to Cha
 bump version as a bug fix and add a CHANGELOG.md entry
 We want to drop the more involved UUID validations, just validate that we're allowing all hex digits in all positions and that the dashes are in the right position.
 Include a specific testcase for this one as well.
-LOG: In our integration test we need to validate that the actual Zapier Storage API will accept techincally invalid UUIDs like the ones we just explcitly allowed for.
+LOG: In our integration test we need to validate that the actual Zapier Storage API will accept technically invalid UUIDs like the ones we just explicitly allowed for.
+LOG: Add a task for simple retry logic in case there was a temporary web hiccup on an operation. Retry logic should default to True, but it should be something that can be disabled on object initialization.
