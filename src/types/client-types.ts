@@ -46,6 +46,8 @@ export interface ZapierStoreClient {
 
   rpop(key: string): Promise<JsonSerializable | null>;
 
+  lrange(key: string, start: number, stop: number): Promise<JsonSerializable[]>;
+
   // List operations - Redis-style aliases with same overloads
   lPush(key: string, ...values: JsonSerializable[]): Promise<number>;
   lPush(key: string, values: JsonSerializable[]): Promise<number>;
@@ -56,6 +58,8 @@ export interface ZapierStoreClient {
   rPush(key: string, values: JsonSerializable[]): Promise<number>;
 
   rPop(key: string): Promise<JsonSerializable | null>;
+
+  lRange(key: string, start: number, stop: number): Promise<JsonSerializable[]>;
 
   // Hash operations - both styles
   hset(key: string, field: string, value: JsonSerializable): Promise<void>;

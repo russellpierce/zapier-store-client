@@ -59,12 +59,14 @@ export function createZapierStoreClient(
     lpop: listOps.lpop,
     rpush: listOps.rpush,
     rpop: listOps.rpop,
+    lrange: listOps.lrange,
 
     // List operations - Redis-style aliases
     lPush: listOps.lPush,
     lPop: listOps.lPop,
     rPush: listOps.rPush,
     rPop: listOps.rPop,
+    lRange: listOps.lRange,
 
     // Hash operations - JavaScript-style
     hset: hashOps.hset,

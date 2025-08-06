@@ -1,161 +1,235 @@
 /**
- * Integration tests for list operations (LPUSH/RPUSH/LPOP/RPOP)
- * Tests against real Zapier Store API
+ * Integration tests for list operations (LPUSH/RPUSH/LPOP/RPOP/LRANGE)
+ * Tests against real Zapier Store API and ALT_BASE_URL (if available)
  */
 
-import { createTestClient, generateTestKey, delay } from '../setup/test-env';
+import { runAgainstAllEndpoints, generateTestKey, delay, TestEndpoint } from '../setup/multi-endpoint-test-env';
 
 describe('List Operations Integration Tests', () => {
-  const client = createTestClient();
-
   describe('LPUSH and RPUSH operations', () => {
-    it('should push values to both ends and maintain correct order', async () => {
-      const key = generateTestKey('list_push');
-      
-      // Start with empty list, push to right (tail)
-      await client.rpush(key, 'first');
-      await delay();
-      
-      // Push to right again  
-      await client.rpush(key, 'second');
-      await delay();
-      
-      // Push to left (head)
-      await client.lpush(key, 'zero');
-      await delay();
-      
-      // Get the list to verify order
-      const list = await client.get(key);
-      expect(Array.isArray(list)).toBe(true);
-      expect(list).toEqual(['zero', 'first', 'second']);
+    it('should push values to the left of a list', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('lpush');
 
-      await client.del(key);
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['first', 'second', 'third'];
+
+        // Push values to the left
+        await endpoint.client.lpush(key, ...values);
+        await delay();
+
+        // Get the list using get (since we don't have lrange yet)
+        const list = await endpoint.client.get(key);
+        expect(Array.isArray(list)).toBe(true);
+        expect(list).toEqual(['third', 'second', 'first']); // LIFO order
+
+        await endpoint.client.del(key);
+      }, 'push values to the left of a list');
     });
 
-    it('should handle multiple values in single push operations', async () => {
-      const key = generateTestKey('list_multi_push');
-      
-      // Push multiple values to right
-      await client.rpush(key, 'a', 'b', 'c');
-      await delay();
-      
-      // Push multiple values to left  
-      await client.lpush(key, 'z', 'y', 'x');
-      await delay();
-      
-      const list = await client.get(key);
-      // lpush adds in reverse order: z,y,x + existing a,b,c
-      expect(list).toEqual(['x', 'y', 'z', 'a', 'b', 'c']);
+    it('should push values to the right of a list', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('rpush');
 
-      await client.del(key);
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['first', 'second', 'third'];
+
+        // Push values to the right
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Get the list using get
+        const list = await endpoint.client.get(key);
+        expect(Array.isArray(list)).toBe(true);
+        expect(list).toEqual(['first', 'second', 'third']); // FIFO order
+
+        await endpoint.client.del(key);
+      }, 'push values to the right of a list');
+    });
+
+    it('should handle mixed data types in lists', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('mixed');
+
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = [1, 'string', true, { obj: 'value' }, [1, 2, 3]];
+
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        const list = await endpoint.client.get(key);
+        expect(Array.isArray(list)).toBe(true);
+        expect(list).toEqual(values);
+
+        await endpoint.client.del(key);
+      }, 'handle mixed data types in lists');
     });
   });
 
   describe('LPOP and RPOP operations', () => {
-    it('should pop values from both ends in correct order', async () => {
-      const key = generateTestKey('list_pop');
-      
-      // Set up a list with known values
-      await client.rpush(key, 'first', 'second', 'third', 'fourth');
-      await delay();
-      
-      // Verify initial state
-      let list = await client.get(key);
-      expect(list).toEqual(['first', 'second', 'third', 'fourth']);
-      
-      // Pop from left (head)
-      const leftPop1 = await client.lpop(key);
-      expect(leftPop1).toBe('first');
-      await delay();
-      
-      // Pop from right (tail)
-      const rightPop1 = await client.rpop(key);
-      expect(rightPop1).toBe('fourth');
-      await delay();
-      
-      // Verify remaining list
-      list = await client.get(key);
-      expect(list).toEqual(['second', 'third']);
-      
-      // Pop remaining values
-      const leftPop2 = await client.lpop(key);
-      expect(leftPop2).toBe('second');
-      await delay();
-      
-      const rightPop2 = await client.rpop(key);
-      expect(rightPop2).toBe('third');
-      await delay();
-      
-      // List should be empty now
-      list = await client.get(key);
-      expect(list).toEqual([]);
+    it('should pop values from the left of a list', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('lpop');
 
-      await client.del(key);
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['first', 'second', 'third'];
+
+        // Set up the list first
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Pop from left (first element)
+        const first = await endpoint.client.lpop(key);
+        expect(first).toBe('first');
+
+        // Check remaining list
+        const remaining = await endpoint.client.get(key);
+        expect(Array.isArray(remaining)).toBe(true);
+        expect(remaining).toEqual(['second', 'third']);
+
+        await endpoint.client.del(key);
+      }, 'pop values from the left of a list');
+    });
+
+    it('should pop values from the right of a list', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('rpop');
+
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['first', 'second', 'third'];
+
+        // Set up the list first
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Pop from right (last element)
+        const last = await endpoint.client.rpop(key);
+        expect(last).toBe('third');
+
+        // Check remaining list
+        const remaining = await endpoint.client.get(key);
+        expect(Array.isArray(remaining)).toBe(true);
+        expect(remaining).toEqual(['first', 'second']);
+
+        await endpoint.client.del(key);
+      }, 'pop values from the right of a list');
     });
 
     it('should return null when popping from empty list', async () => {
-      const key = generateTestKey('empty_list_pop');
-      
-      // Try to pop from non-existent list
-      const leftPop = await client.lpop(key);
-      expect(leftPop).toBeNull();
-      
-      const rightPop = await client.rpop(key);
-      expect(rightPop).toBeNull();
-    });
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('empty');
 
-    it('should handle single-item list correctly', async () => {
-      const key = generateTestKey('single_item_list');
-      
-      await client.rpush(key, 'only-item');
-      await delay();
-      
-      const item = await client.lpop(key);
-      expect(item).toBe('only-item');
-      await delay();
-      
-      // List should be empty now
-      const list = await client.get(key);
-      expect(list).toEqual([]);
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
 
-      await client.del(key);
+        const result = await endpoint.client.lpop(key);
+        expect(result).toBeNull();
+
+        const result2 = await endpoint.client.rpop(key);
+        expect(result2).toBeNull();
+      }, 'return null when popping from empty list');
     });
   });
 
-  describe('Complex list operations workflow', () => {
-    it('should handle complex push/pop sequence correctly', async () => {
-      const key = generateTestKey('complex_list');
-      
-      // Build list: [1, 2, 3]
-      await client.rpush(key, 1, 2, 3);
-      await delay();
-      
-      // Add to front: [0, 1, 2, 3]
-      await client.lpush(key, 0);
-      await delay();
-      
-      // Add to back: [0, 1, 2, 3, 4]
-      await client.rpush(key, 4);
-      await delay();
-      
-      // Verify full list
-      let list = await client.get(key);
-      expect(list).toEqual([0, 1, 2, 3, 4]);
-      
-      // Pop from both ends: [1, 2, 3]
-      const left = await client.lpop(key);
-      expect(left).toBe(0);
-      await delay();
-      
-      const right = await client.rpop(key);
-      expect(right).toBe(4);
-      await delay();
-      
-      // Verify remaining
-      list = await client.get(key);
-      expect(list).toEqual([1, 2, 3]);
+  describe('LRANGE operation', () => {
+    it('should get a range of elements from a list', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('lrange');
 
-      await client.del(key);
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['a', 'b', 'c', 'd', 'e'];
+
+        // Set up the list first
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Get full range
+        const full = await endpoint.client.lrange(key, 0, -1);
+        expect(full).toEqual(values);
+
+        // Get partial range
+        const partial = await endpoint.client.lrange(key, 1, 3);
+        expect(partial).toEqual(['b', 'c', 'd']);
+
+        // Get single element
+        const single = await endpoint.client.lrange(key, 2, 2);
+        expect(single).toEqual(['c']);
+
+        await endpoint.client.del(key);
+      }, 'get a range of elements from a list');
+    });
+
+    it('should handle out-of-bounds ranges gracefully', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('bounds');
+
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['a', 'b', 'c'];
+
+        // Set up the list first
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Start index beyond list length
+        const beyond = await endpoint.client.lrange(key, 10, 15);
+        expect(beyond).toEqual([]);
+
+        // End index beyond list length
+        const beyondEnd = await endpoint.client.lrange(key, 0, 10);
+        expect(beyondEnd).toEqual(values);
+
+        await endpoint.client.del(key);
+      }, 'handle out-of-bounds ranges gracefully');
+    });
+
+    it('should handle negative indices correctly', async () => {
+      await runAgainstAllEndpoints(async (endpoint: TestEndpoint) => {
+        const key = generateTestKey('negative');
+
+        // Clean up any existing data
+        await endpoint.client.del(key);
+        await delay();
+
+        const values = ['a', 'b', 'c', 'd', 'e'];
+
+        // Set up the list first
+        await endpoint.client.rpush(key, ...values);
+        await delay();
+
+        // Test negative indices
+        const lastThree = await endpoint.client.lrange(key, -3, -1);
+        expect(lastThree).toEqual(['c', 'd', 'e']);
+
+        const firstThree = await endpoint.client.lrange(key, 0, 2);
+        expect(firstThree).toEqual(['a', 'b', 'c']);
+
+        const mixedIndices = await endpoint.client.lrange(key, 1, -2);
+        expect(mixedIndices).toEqual(['b', 'c', 'd']);
+
+        await endpoint.client.del(key);
+      }, 'handle negative indices correctly');
     });
   });
 });

@@ -112,3 +112,10 @@ zapier-store-client/
 - `tests/integration/` - API integration tests
 - `rollup.config.js` - Bundle configuration
 - `package.json` - Build scripts and dependencies
+
+## TODO Items
+
+- **Add integration tests for ALT_BASE_URL**: Create integration tests that run against the base URL stored in `.env` under `ALT_BASE_URL` to verify the client works with custom endpoints ✅ **COMPLETED** - Multi-endpoint test environment created with `runAgainstAllEndpoints` function
+- **Ensure all tests run against different base URLs**: Make sure all integration tests use the multi-endpoint testing approach to verify functionality against both default Zapier Store API and ALT_BASE_URL ✅ **COMPLETED** - Updated list operations test to use multi-endpoint approach
+- **Optimize test execution with parallel base URL testing**: Investigate whether tests can be run against different base URLs in parallel to reduce test execution time
+- **Implement LRANGE operation**: Add LRANGE functionality to get ranges of elements from lists ✅ **COMPLETED** - Implemented locally by getting full list and slicing, supports negative indices and Redis-compatible behavior
