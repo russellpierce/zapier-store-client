@@ -1,5 +1,6 @@
 node_modules/
 dist/
+!dist/zapier-store-client.min.js
 .env
 .claude/
 .claude.backup*/
